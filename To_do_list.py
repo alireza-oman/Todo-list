@@ -6,6 +6,7 @@ if not os.path.exists('tasks.json'):
 
 
 def ask_continue(message="Do you want to add more tasks? (y/n): "):
+    print('-' * 50)
     while True:
         ask = input(message).strip().lower()
 
@@ -141,4 +142,42 @@ def show_tasks():
         show(choice_list[ask])
 
         if not ask_continue("would you like to see more? (y/n): "):
+            break
+
+
+def change_status():
+    with open('tasks.json', 'r') as f:
+        tasks = json.load(f)
+
+    while True:
+        try:
+            input_for_change = int(input("Enter your task id to change it's status: "))
+
+        except ValueError:
+            print('Please enter a number.')
+            continue
+
+        dic = {'y': "your task has been successfully changed!", 'n': "your task didn't changed!"}
+        found = False
+        for ind, task  in enumerate(tasks):
+            if task['id'] == input_for_change:
+                found = True
+                ask = input(f"Your current task status is {task['status']}\nare you sure? (y/n): ")
+
+                if ask == 'y':
+                    tasks[ind]['status'] = not (tasks[ind]['status'])
+                break
+
+        if not found:
+            text = f"your task not found :("
+        else:
+            text = dic[ask]
+
+        print(50 * '-')
+        print(text)
+
+        with open('tasks.json', 'w') as f:
+            json.dump(tasks, f, indent=4)
+
+        if not ask_continue("do you want to change more tasks? (y/n): "):
             break
