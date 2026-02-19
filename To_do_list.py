@@ -145,39 +145,142 @@ def show_tasks():
             break
 
 
-def change_status():
-    with open('tasks.json', 'r') as f:
-        tasks = json.load(f)
+def change_status(current_task, input_y_n):
+    while True:
+        ask = input(f"Your current task status is {current_task['status']}\nare you sure? (y/n): ")
+
+        if ask in input_y_n:
+            text = input_y_n[ask]
+            if ask == 'y':
+                current_task['status'] = not (current_task['status'])
+        else:
+            print('Please enter y or n.')
+            continue
+        break
+
+
+    print(f"{50 * '-'}\n{text}")
+
+    return current_task
+
+
+def change_title(current_task, input_y_n):
+    new_title = input('Enter new title: ').strip()
+    while True:
+        ask = input(f"Your current task title is '{current_task['task_title']}'\nare you sure? (y/n): ")
+
+        if ask in input_y_n:
+            text = input_y_n[ask]
+
+            if ask == 'y':
+                current_task['task_title'] = new_title
+        else:
+            print('Please enter y or n.')
+            continue
+        break
+
+
+    print(f"{50 * '-'}\n{text}")
+
+    return current_task
+
+
+def change_explanation(current_task, input_y_n):
+    new_explanation = input('Enter new explanation: ').strip()
+    while True:
+        ask = input(f"Your current task explanation is '{current_task['task_explanation']}'\nare you sure? (y/n): ")
+
+        if ask in input_y_n:
+            text = input_y_n[ask]
+
+            if ask == 'y':
+                current_task['task_explanation'] = new_explanation
+        else:
+            print('Please enter y or n.')
+            continue
+        break
+
+
+    print(f"{50 * '-'}\n{text}")
+
+    return current_task
+
+
+def change_priority(current_task, input_y_n):
+    priority_map = {1: 'low', 2: 'medium', 3: 'high'}
 
     while True:
         try:
-            input_for_change = int(input("Enter your task id to change it's status: "))
+            new_priority = int(input('Enter choose your priority:\n'
+                                        '1) low\n'
+                                        '2) medium\n'
+                                        '3) high\n'))
+            if new_priority not in priority_map:
+                print('Enter a priority between 1 and 3.')
+                continue
+            break
+        except ValueError:
+            print('Please enter a number.')
+            continue
+
+    while True:
+        ask = input(f"Your current task priority is '{current_task['task_priority']}'\nare you sure? (y/n): ")
+
+        if ask in input_y_n:
+            text = input_y_n[ask]
+            if ask == 'y':
+                current_task['task_priority'] = priority_map[new_priority]
+        else:
+            print('Please enter y or n.')
+            continue
+        break
+
+
+    print(f"{50 * '-'}\n{text}")
+
+    return current_task
+
+
+def change():
+    input_y_n = {'y': "your task has been successfully changed!", 'n': "your task didn't changed!"}
+    change_list = {1: change_status, 2: change_title, 3: change_explanation, 4: change_priority}
+    while True:
+        try:
+            input_for_change = int(input("what do you want to change? \n"
+                                         "1) status:\n"
+                                         "2) title:\n"
+                                         "3) explanation:\n"
+                                         "4) priority:\n"))
+
+            if input_for_change not in change_list:
+                print(f'Enter a number between 1 and {len(change_list)}.')
+                continue
+
+            task_id = int(input("Enter your task id to change it: "))
 
         except ValueError:
             print('Please enter a number.')
             continue
 
-        dic = {'y': "your task has been successfully changed!", 'n': "your task didn't changed!"}
-        found = False
-        for ind, task  in enumerate(tasks):
-            if task['id'] == input_for_change:
-                found = True
-                ask = input(f"Your current task status is {task['status']}\nare you sure? (y/n): ")
+        with open('tasks.json', 'r') as f:
+            tasks = json.load(f)
 
-                if ask == 'y':
-                    tasks[ind]['status'] = not (tasks[ind]['status'])
+        found = False
+        for ind, task in enumerate(tasks):
+            if task['id'] == task_id:
+                found = True
+                result = change_list[input_for_change](task, input_y_n)
+                tasks[ind] = result
+                print(tasks)
                 break
 
         if not found:
-            text = f"your task not found :("
-        else:
-            text = dic[ask]
+            print('Task not found.')
 
-        print(50 * '-')
-        print(text)
 
         with open('tasks.json', 'w') as f:
             json.dump(tasks, f, indent=4)
 
-        if not ask_continue("do you want to change more tasks? (y/n): "):
+
+        if not ask_continue("do you want to change another tasks? (y/n): "):
             break
