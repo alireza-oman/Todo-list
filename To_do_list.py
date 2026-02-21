@@ -1,4 +1,5 @@
 import json, os, datetime
+from asyncio import tasks
 
 if not os.path.exists('tasks.json'):
     with open('tasks.json', 'w') as f:
@@ -284,3 +285,36 @@ def change():
 
         if not ask_continue("do you want to change another tasks? (y/n): "):
             break
+
+def remove_task():
+    while True:
+        try:
+            id_remove = int(input('Enter task id to remove: '))
+            ask = input('Are you sure you want to remove the task? (y/n): ').lower().strip()
+            if ask not in ('y', 'n'):
+                print('Please enter y or n.')
+                continue
+            break
+
+        except ValueError:
+            print('Please enter a number.')
+            continue
+
+    with open('tasks.json', 'r') as f:
+        tasks = json.load(f)
+    if ask == 'y':
+        text = "your task was not removed!"
+        for task in tasks:
+            if task['id'] == id_remove:
+                tasks.remove(task)
+                text = 'your task has been successfully removed!'
+                with open('tasks.json', 'w') as f:
+                    json.dump(tasks, f, indent=4)
+                break
+        else:
+            print('not found.')
+
+        print(f"{50 * '-'}\n{text}")
+
+
+remove_task()
