@@ -1,5 +1,4 @@
 import json, os, datetime
-from asyncio import tasks
 
 if not os.path.exists('tasks.json'):
     with open('tasks.json', 'w') as f:
@@ -22,9 +21,18 @@ def ask_continue(message="Do you want to add more tasks? (y/n): "):
             continue
 
 
-def add_task():
+def load_tasks():
     with open('tasks.json', 'r') as f:
-        tasks = json.load(f)
+        loaded_task = json.load(f)
+    return loaded_task
+
+def save_tasks(tasks):
+    with open('tasks.json', 'w') as f:
+        json.dump(tasks, f, indent=4)
+
+
+def add_task():
+    current_task = load_tasks()
 
     while True:
         task = {}
@@ -67,45 +75,43 @@ def add_task():
         task['status'] = False
 
 
-        if not len(tasks):
+        if not len(current_task):
             task['id'] = 1
 
         else:
-            task['id'] = tasks[-1]['id'] + 1
+            task['id'] = current_task[-1]['id'] + 1
 
 
-        tasks.append(task)
+        current_task.append(task)
 
         if not ask_continue():
             break
 
-    with open('tasks.json', 'w') as f:
-        json.dump(tasks, f, indent=4)
+        save_tasks(load_tasks())
 
 
 def show_tasks():
-    with open('tasks.json', 'r') as f:
-        tasks = json.load(f)
+    current_task = load_tasks()
 
     priority_tasks = {'low': 1, 'medium': 2, 'high': 3}
 
 
     def all_tasks():
-        for task in tasks:
+        for task in current_task:
             yield task
 
     def not_done():
-        for task in tasks:
+        for task in current_task:
             if not task['status']:
                 yield task
 
     def done():
-        for task in tasks:
+        for task in current_task:
             if task['status']:
                 yield task
 
     def based_priority():
-        sorted_tasks = sorted(tasks, key=lambda my_task: (priority_tasks[my_task['task_priority']]), reverse=True)
+        sorted_tasks = sorted(current_task, key=lambda my_task: (priority_tasks[my_task['task_priority']]), reverse=True)
         for task in sorted_tasks:
             yield task
 
@@ -263,24 +269,21 @@ def change():
             print('Please enter a number.')
             continue
 
-        with open('tasks.json', 'r') as f:
-            tasks = json.load(f)
+        current_task = load_tasks()
 
         found = False
-        for ind, task in enumerate(tasks):
+        for ind, task in enumerate(current_task):
             if task['id'] == task_id:
                 found = True
                 result = change_list[input_for_change](task, input_y_n)
-                tasks[ind] = result
-                print(tasks)
+                current_task[ind] = result
                 break
 
         if not found:
             print('Task not found.')
 
 
-        with open('tasks.json', 'w') as f:
-            json.dump(tasks, f, indent=4)
+        save_tasks(current_task)
 
 
         if not ask_continue("do you want to change another tasks? (y/n): "):
@@ -300,16 +303,14 @@ def remove_task():
             print('Please enter a number.')
             continue
 
-    with open('tasks.json', 'r') as f:
-        tasks = json.load(f)
+    current_task = load_tasks()
     if ask == 'y':
         text = "your task was not removed!"
-        for task in tasks:
+        for task in current_task:
             if task['id'] == id_remove:
-                tasks.remove(task)
+                current_task.remove(task)
                 text = 'your task has been successfully removed!'
-                with open('tasks.json', 'w') as f:
-                    json.dump(tasks, f, indent=4)
+                save_tasks(current_task)
                 break
         else:
             print('not found.')
@@ -317,20 +318,25 @@ def remove_task():
         print(f"{50 * '-'}\n{text}")
 
 def search_by_title():
-    with open('tasks.json', 'r') as f:
-        tasks = json.load(f)
-    search_word = input('Enter your word for search: ').lower()
     found = False
-    for task in tasks:
-        if search_word in task['task_title'].lower() :
-            found = True
-            print(f"\n{'-' * 50}\n"
-                  f"Title: {task['task_title']}\n"
-                  f"Explanation: {task['task_explanation']}\n"
-                  f"Priority: {task['task_priority']}\n"
-                  f"Time: {task['time_added']}\n"
-                  f"status: {task['status']}\n"
-                  f"ID: {task['id']}")
+    current_task = load_tasks()
+    while True:
+        search_word = input('Enter your word for search: ').lower()
+        for task in current_task:
+            if search_word in task['task_title'].lower() :
+                found = True
+                print(f"\n{'-' * 50}\n"
+                      f"Title: {task['task_title']}\n"
+                      f"Explanation: {task['task_explanation']}\n"
+                      f"Priority: {task['task_priority']}\n"
+                      f"Time: {task['time_added']}\n"
+                      f"status: {task['status']}\n"
+                      f"ID: {task['id']}")
 
-    if not found:
-        print('No task found.')
+        if not found:
+            print('No task found.')
+
+        ask_continue('do you want to search another tasks? (y/n): ')
+
+        if not ask_continue():
+            break
