@@ -316,5 +316,21 @@ def remove_task():
 
         print(f"{50 * '-'}\n{text}")
 
+def search_by_title():
+    with open('tasks.json', 'r') as f:
+        tasks = json.load(f)
+    search_word = input('Enter your word for search: ').lower()
+    found = False
+    for task in tasks:
+        if search_word in task['task_title'].lower() :
+            found = True
+            print(f"\n{'-' * 50}\n"
+                  f"Title: {task['task_title']}\n"
+                  f"Explanation: {task['task_explanation']}\n"
+                  f"Priority: {task['task_priority']}\n"
+                  f"Time: {task['time_added']}\n"
+                  f"status: {task['status']}\n"
+                  f"ID: {task['id']}")
 
-remove_task()
+    if not found:
+        print('No task found.')
