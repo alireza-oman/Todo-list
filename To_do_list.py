@@ -6,6 +6,15 @@ if not os.path.exists('tasks.json'):
 
 
 def ask_continue(message="Do you want to add more tasks? (y/n): "):
+    """
+    Prompt the user to confirm whether they want to continue.
+
+    Args:
+        message (str): The confirmation message displayed to the user.
+
+    Returns:
+        bool: True if user confirms (yes), False if user declines (no).
+    """
     print('-' * 50)
     while True:
         ask = input(message).strip().lower()
@@ -22,16 +31,35 @@ def ask_continue(message="Do you want to add more tasks? (y/n): "):
 
 
 def load_tasks():
+    """
+    Load tasks from the JSON file.
+
+    Returns:
+        list: A list of task dictionaries loaded from tasks.json.
+    """
     with open('tasks.json', 'r') as f:
         loaded_task = json.load(f)
     return loaded_task
 
 def save_tasks(tasks):
+    """
+    Save the given list of tasks into the JSON file.
+
+    Args:
+        tasks (list): A list of task dictionaries to be saved.
+    """
     with open('tasks.json', 'w') as f:
         json.dump(tasks, f, indent=4)
 
 
 def add_task():
+    """
+    Interactively add one or more tasks to the task list.
+
+    Prompts the user for task details including title, explanation,
+    priority, and date. Automatically assigns an incremental ID
+    and sets the default status to False.
+    """
     current_task = load_tasks()
 
     while True:
@@ -91,6 +119,15 @@ def add_task():
 
 
 def show_tasks():
+    """
+    Display tasks based on user-selected criteria.
+
+    The user can choose to view:
+        1) All tasks
+        2) Not completed tasks
+        3) Completed tasks
+        4) Tasks sorted by priority (high to low)
+    """
     current_task = load_tasks()
 
     priority_tasks = {'low': 1, 'medium': 2, 'high': 3}
@@ -153,6 +190,16 @@ def show_tasks():
 
 
 def change_status(current_task, input_y_n):
+    """
+    Toggle the completion status of a task after confirmation.
+
+    Args:
+        current_task (dict): The task to be modified.
+        input_y_n (dict): Mapping of user confirmation responses.
+
+    Returns:
+        dict: The updated task dictionary.
+    """
     while True:
         ask = input(f"Your current task status is {current_task['status']}\nare you sure? (y/n): ")
 
@@ -172,6 +219,16 @@ def change_status(current_task, input_y_n):
 
 
 def change_title(current_task, input_y_n):
+    """
+    Change the title of a task after user confirmation.
+
+    Args:
+        current_task (dict): The task to be modified.
+        input_y_n (dict): Mapping of user confirmation responses.
+
+    Returns:
+        dict: The updated task dictionary.
+    """
     new_title = input('Enter new title: ').strip()
     while True:
         ask = input(f"Your current task title is '{current_task['task_title']}'\nare you sure? (y/n): ")
@@ -193,6 +250,16 @@ def change_title(current_task, input_y_n):
 
 
 def change_explanation(current_task, input_y_n):
+    """
+    Change the explanation/description of a task after confirmation.
+
+    Args:
+        current_task (dict): The task to be modified.
+        input_y_n (dict): Mapping of user confirmation responses.
+
+    Returns:
+        dict: The updated task dictionary.
+    """
     new_explanation = input('Enter new explanation: ').strip()
     while True:
         ask = input(f"Your current task explanation is '{current_task['task_explanation']}'\nare you sure? (y/n): ")
@@ -214,6 +281,16 @@ def change_explanation(current_task, input_y_n):
 
 
 def change_priority(current_task, input_y_n):
+    """
+    Change the priority level of a task after confirmation.
+
+    Args:
+        current_task (dict): The task to be modified.
+        input_y_n (dict): Mapping of user confirmation responses.
+
+    Returns:
+        dict: The updated task dictionary.
+    """
     priority_map = {1: 'low', 2: 'medium', 3: 'high'}
 
     while True:
@@ -249,6 +326,12 @@ def change_priority(current_task, input_y_n):
 
 
 def change():
+    """
+    Allow the user to modify a specific field of a task.
+
+    The user selects which attribute to change (status, title,
+    explanation, or priority) and provides the task ID.
+    """
     input_y_n = {'y': "your task has been successfully changed!", 'n': "your task didn't changed!"}
     change_list = {1: change_status, 2: change_title, 3: change_explanation, 4: change_priority}
     while True:
@@ -290,6 +373,12 @@ def change():
             break
 
 def remove_task():
+    """
+    Remove a task by its ID after user confirmation.
+
+    Prompts the user for the task ID and confirmation
+    before deleting the task from storage.
+    """
     while True:
         try:
             id_remove = int(input('Enter task id to remove: '))
@@ -318,6 +407,12 @@ def remove_task():
         print(f"{50 * '-'}\n{text}")
 
 def search_by_title():
+    """
+    Search for tasks by matching a keyword in the task title.
+
+    Performs a case-insensitive search and displays
+    all matching tasks.
+    """
     found = False
     current_task = load_tasks()
     while True:
