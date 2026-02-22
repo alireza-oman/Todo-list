@@ -174,7 +174,7 @@ def show_tasks():
                             "1)show all tasks\n"
                             "2)show haven't done tasks\n"
                             "3)show done tasks\n"
-                            "4)show show tasks based on priority\n"
+                            "4)show tasks based on priority\n"
                             ": "))
 
         except ValueError:
