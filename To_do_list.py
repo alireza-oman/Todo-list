@@ -41,6 +41,7 @@ def load_tasks():
         loaded_task = json.load(f)
     return loaded_task
 
+
 def save_tasks(tasks):
     """
     Save the given list of tasks into the JSON file.
@@ -80,6 +81,7 @@ def add_task():
                 p = int(input("Priority (1 low, 2 medium, 3 high): "))
                 if p not in priority_map:
                     print('Enter a priority between 1 and 3.')
+                    continue
                 task['task_priority'] = priority_map[p]
                 break
 
@@ -435,3 +437,28 @@ def search_by_title():
 
         if not ask_continue():
             break
+
+
+def menu():
+    menu_options = {1: add_task, 2: remove_task, 3: search_by_title, 4: show_tasks, 5: change}
+    while True:
+        try:
+            ask = int(input("What would you like to do?\n"
+                            "1) add task\n"
+                            "2) remove task\n"
+                            "3) search tasks by title\n"
+                            "4) show all tasks\n"
+                            "5) change task\n"
+                            ": "))
+            if ask not in menu_options.keys():
+                print('Please enter a number between 1 and 5.')
+                continue
+
+            menu_options[ask]()
+
+        except ValueError:
+            print('Please enter a number.')
+
+        os.system('cls')
+
+menu()
